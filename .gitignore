@@ -1,0 +1,26 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Django local data
+db.sqlite3
+db_backup.sqlite3
+db_a02_secure_backup.sqlite3
+db_a02_backup.sqlite3
+media/
+
+# Logs
+*.log
+
+# Secrets and local configuration
+.env
+.env.*
+config/key.txt
+*.key
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store

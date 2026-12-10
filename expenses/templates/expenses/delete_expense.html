@@ -1,0 +1,24 @@
+{% extends 'expenses/base.html' %}
+
+{% block content %}
+
+<h3>Delete Expense</h3>
+
+<p>Are you sure you want to delete "{{ expense.description }}"?</p>
+
+<p>
+    Expense owner:
+    <strong>{{ expense.user.get_full_name|default:expense.user.username }}</strong>
+</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <button type="submit">Confirm Delete</button>
+</form>
+
+<br>
+
+<a href="{% url 'expense_list' %}">Cancel</a>
+
+{% endblock %}

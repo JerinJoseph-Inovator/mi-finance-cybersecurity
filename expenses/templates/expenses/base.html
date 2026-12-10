@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>mi-finance</title>
+</head>
+<body>
+
+    <header>
+        <h2>Welcome, {{ request.user.username }}!</h2>
+        <p>mi-finance — Track your expenses simply.</p>
+
+        <small>
+            Logged in as: {{ request.user.username }}
+            | IBAN: {{ request.user.display_iban }}
+        </small>
+
+        <hr>
+    </header>
+
+    {% block content %}
+    {% endblock %}
+
+    <footer>
+        <hr>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+{% extends 'expenses/base.html' %}
+
+{% block content %}
+
+<h3>My Expenses</h3>
+
+<h4>Total Spending: €{{ total }}</h4>
+
+<form method="GET" action="">
+    <label for="search">Search expenses:</label>
+
+    <input
+        type="text"
+        id="search"
+        name="search"
+        placeholder="Search by description"
+        value="{{ search }}"
+    >
+
+    <button type="submit">Search</button>
+</form>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Description</th>
+        <th>Amount</th>
+        <th>Category</th>
+        <th>Date</th>
+        <th>Owner</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for expense in expenses %}
+    <tr>
+        <td>{{ expense.description }}</td>
+        <td>€{{ expense.amount }}</td>
+        <td>{{ expense.category }}</td>
+        <td>{{ expense.date }}</td>
+        <td>
+            {{ expense.user.get_full_name|default:expense.user.username }}
+        </td>
+        <td>
+            <a href="{% url 'edit_expense' expense.id %}">Edit</a> |
+            <a href="{% url 'delete_expense' expense.id %}">Delete</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6">No expenses recorded yet.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+
+<a href="{% url 'add_expense' %}">Add Expense</a>
+
+{% endblock %}

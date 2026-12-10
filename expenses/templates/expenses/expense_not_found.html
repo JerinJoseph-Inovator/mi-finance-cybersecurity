@@ -1,0 +1,14 @@
+{% extends 'expenses/base.html' %}
+
+{% block content %}
+
+<h3>404 — Expense Not Available</h3>
+
+<p>
+    Sorry, {{ request.user.first_name|default:request.user.username }}.
+    You cannot access this expense, or it may no longer exist.
+</p>
+
+<a href="{% url 'expense_list' %}">Back to My Expenses</a>
+
+{% endblock %}
