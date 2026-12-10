@@ -347,3 +347,5 @@ The `screenshots/` directory contains before-and-after demonstrations for all fi
 | Flaw 5 — A09 | [View screenshot](screenshots/flaw-5-before-1.png) | [View screenshot](screenshots/flaw-5-after-1.png) |
 
 The screenshots demonstrate the application behaviour before and after applying the corresponding security fixes.
+
+**Note:** This README was prepared with assistance from LLM
