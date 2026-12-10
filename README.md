@@ -1,8 +1,23 @@
 # mi-finance — Cyber Security Base 2026
 
-A simple Django-based personal finance application developed for the Cyber Security Base 2026 course project.
+A Django-based personal finance application developed for the Cyber Security Base 2026 course project.
 
 The application allows users to register, log in, and manage personal expenses. It intentionally contains five security vulnerabilities based on the **OWASP Top 10:2021**. Each vulnerability is demonstrated with an insecure implementation and a corresponding security fix.
+
+## Table of Contents
+
+- [OWASP Top 10:2021 Vulnerabilities](#owasp-top-102021-vulnerabilities)
+- [Test Accounts](#test-accounts)
+- [Installation and Setup](#installation-and-setup)
+- [Security Vulnerabilities and Fixes](#security-vulnerabilities-and-fixes)
+  - [Flaw 1 — A01: Broken Access Control](#flaw-1--a01-broken-access-control)
+  - [Flaw 2 — A02: Cryptographic Failures](#flaw-2--a02-cryptographic-failures)
+    - [Switching to the Secure Implementation](#switching-to-the-secure-implementation)
+    - [Restoring the Vulnerable Implementation](#restoring-the-vulnerable-implementation)
+  - [Flaw 3 — A03: Injection](#flaw-3--a03-injection)
+  - [Flaw 4 — A07: Identification and Authentication Failures](#flaw-4--a07-identification-and-authentication-failures)
+  - [Flaw 5 — A09: Security Logging and Monitoring Failures](#flaw-5--a09-security-logging-and-monitoring-failures)
+- [Screenshots](#screenshots)
 
 ## OWASP Top 10:2021 Vulnerabilities
 
@@ -30,8 +45,8 @@ Alice and Bob are used to demonstrate access-control issues and other security b
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
-cd Project1
+git clone https://github.com/JerinJoseph-Inovator/mi-finance-cybersecurity.git
+cd mi-finance-cybersecurity
 ```
 
 ### 2. Create and activate a virtual environment
@@ -42,8 +57,6 @@ source venv/bin/activate
 ```
 
 ### 3. Install dependencies
-
-Using the requirements file:
 
 ```bash
 pip install -r requirements.txt
@@ -57,9 +70,15 @@ pip install django cryptography django-axes requests
 
 ### 4. Configure Django
 
-Make sure the Django `SECRET_KEY` is configured locally in `config/settings.py` or through your environment.
+The application reads its Django secret key from the `DJANGO_SECRET_KEY` environment variable.
 
-Do not publish your real secret key.
+Generate a development key:
+
+```bash
+export DJANGO_SECRET_KEY="$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')"
+```
+
+Do not commit real secret keys to the repository.
 
 ### 5. Apply database migrations
 
@@ -81,11 +100,11 @@ Run this command before performing the A02 encryption steps. The demo-data comma
 python manage.py runserver
 ```
 
-Open the application at:
+Open the application:
 
 `http://127.0.0.1:8000/`
 
-## Testing the Vulnerabilities
+## Security Vulnerabilities and Fixes
 
 The source code contains both implementations for each vulnerability:
 
@@ -96,7 +115,7 @@ To demonstrate a vulnerability, use the vulnerable implementation.
 
 To demonstrate the fix, comment out the vulnerable implementation and uncomment the corresponding secure implementation.
 
-After testing the fix, restore the original state before submission: the vulnerable implementation should be active and the fix should remain commented out.
+For the final submission, restore the original state: the vulnerable implementation should be active and the fix should remain commented out.
 
 ### Flaw 1 — A01: Broken Access Control
 
@@ -135,23 +154,22 @@ Anyone who obtains access to the database can read the IBAN information.
 
 1. Make sure the vulnerable implementation is active.
 2. Log in using a demo account.
-3. Open the user's profile or registration-related data where the IBAN is displayed.
-4. Inspect the database using SQLite.
-5. Observe that the IBAN is stored in readable plaintext.
+3. Inspect the database using SQLite.
+4. Observe that the IBAN is stored in readable plaintext.
 
 **The fix:**
 
 The secure implementation uses Fernet authenticated encryption from the Python `cryptography` library.
 
-The encryption key is stored outside the project directory at:
+The application encrypts IBAN values before saving them to the database and decrypts them when displaying them.
+
+The encryption key is stored outside the project directory:
 
 ```text
 ~/.config/mi-finance/fernet.key
 ```
 
-The application encrypts IBAN values before saving them to the database and decrypts them when displaying them.
-
-#### Switching to the secure implementation
+#### Switching to the Secure Implementation
 
 **Step 1: Back up the database**
 
@@ -191,7 +209,7 @@ Run:
 python manage.py encrypt_ibans
 ```
 
-The command encrypts the existing plaintext IBAN values in the database.
+The command encrypts existing plaintext IBAN values in the database.
 
 **Step 5: Verify encryption**
 
@@ -201,7 +219,7 @@ The IBAN values should now appear as encrypted ciphertext rather than readable a
 
 Log in to the application and verify that the IBAN is still displayed correctly. The application should decrypt it when retrieving the value.
 
-#### Restoring the vulnerable implementation
+#### Restoring the Vulnerable Implementation
 
 To restore the vulnerable implementation for the final submission:
 
@@ -214,7 +232,7 @@ To restore the vulnerable implementation for the final submission:
 python manage.py decrypt_ibans
 ```
 
-The command decrypts the existing encrypted IBAN values.
+The command decrypts the existing encrypted IBAN values in the database.
 
 The database should now contain plaintext IBAN values again.
 
@@ -269,8 +287,6 @@ The included `password_test.py` script can also be used to demonstrate repeated 
 
 The secure implementation uses `django-axes` to protect the login functionality.
 
-The configured protection limits failed login attempts and temporarily locks out further attempts after the configured threshold.
-
 The intended configuration is:
 
 - Maximum failed attempts: 5
@@ -307,6 +323,12 @@ The record includes:
 
 Administrators can view and search these events through Django Admin.
 
+To access Django Admin, create an administrator account:
+
+```bash
+python manage.py createsuperuser
+```
+
 **Source files:**
 - `accounts/views.py`
 - `accounts/models.py`
@@ -318,10 +340,10 @@ The `screenshots/` directory contains before-and-after demonstrations for all fi
 
 | Vulnerability | Before Fix | After Fix |
 |---|---|---|
-| Flaw 1 — A01 | `Flaw_1_Before.png` | `Flaw_1_After.png` |
-| Flaw 2 — A02 | `Flaw_2_Before.png` | `Flaw_2_After.png` |
-| Flaw 3 — A03 | `Flaw_3_Before.png` | `Flaw_3_After.png` |
-| Flaw 4 — A07 | `Flaw_4_Before.png` | `Flaw_4_After.png` |
-| Flaw 5 — A09 | `Flaw_5_Before.png` | `Flaw_5_After.png` |
+| Flaw 1 — A01 | [View screenshot](screenshots/flaw-1-before-1.png) | [View screenshot](screenshots/flaw-1-after-1.png) |
+| Flaw 2 — A02 | [View screenshot](screenshots/flaw-2-before-1.png) | [View screenshot](screenshots/flaw-2-after-1.png) |
+| Flaw 3 — A03 | [View screenshot](screenshots/flaw-3-before-1.png) | [View screenshot](screenshots/flaw-3-after-1.png) |
+| Flaw 4 — A07 | [View screenshot](screenshots/flaw-4-before-1.png) | [View screenshot](screenshots/flaw-4-after-1.png) |
+| Flaw 5 — A09 | [View screenshot](screenshots/flaw-5-before-1.png) | [View screenshot](screenshots/flaw-5-after-1.png) |
 
 The screenshots demonstrate the application behaviour before and after applying the corresponding security fixes.
